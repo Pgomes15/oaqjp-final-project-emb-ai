@@ -9,9 +9,20 @@ def emotion_detector(text_to_analyse):
     )
     myobj = { "raw_document": { "text": text_to_analyse } }
     header = {"grpc-metadata-mm-model-id": "emotion_aggregated-workflow_lang_en_stock"}
-
     response = requests.post(url, headers=header, json=myobj)
+
+    if response.status_code == 400:
+        return {
+            "anger": None,
+            "disgust": None,
+            "fear": None,
+            "joy": None,
+            "sadness": None,
+            "dominant_emotion": None,
+        }
+
+    response.raise_for_status()
     formatted_response = json.loads(response.text)
-    emotions = formatted_response['emotionPredictions'][0]['emotion']
-    emotions['dominant_emotion'] = max(emotions, key=emotions.get)
+    emotions = formatted_response["emotionPredictions"][0]["emotion"]
+    emotions["dominant_emotion"] = max(emotions, key=emotions.get)
     return emotions
